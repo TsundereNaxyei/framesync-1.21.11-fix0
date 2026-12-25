@@ -1,9 +1,6 @@
-
 name: Build FrameSync
-
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,27 +9,29 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
 
-      - name: Setup Java 21
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Extract project
+        run: unzip -o framesync-1.21.11.zip -d .
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
 
-      - name: Build
-        run: gradle --no-daemon clean build
+      - name: Build mod
+        run: gradle -p framesync-1.21.11 --no-daemon clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: FrameSync-1.21.11
-          path: build/libs/*.jar
-          if-no-files-found: error
+          path: framesync-1.21.11/build/libs/*.jar
